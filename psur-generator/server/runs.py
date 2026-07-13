@@ -56,12 +56,33 @@ class RunRecord:
     def output_dir(self) -> Path:
         return self.workspace / "output"
 
+    @property
+    def review_dir(self) -> Path:
+        return self.workspace / "review"
+
     def artifacts_meta(self) -> List[Dict[str, Any]]:
+        metas: List[Dict[str, Any]] = []
         if self.result:
-            return list(self.result.get("artifacts_meta", []))
-        return []
+            metas.extend(self.result.get("artifacts_meta", []))
+        # Review-layer artifacts (edit ledger, session summary, pack) are
+        # audit artifacts and must be listed alongside the run's outputs.
+        if self.review_dir.is_dir():
+            for path in sorted(self.review_dir.iterdir()):
+                if path.is_file():
+                    metas.append({
+                        "name": f"review/{path.name}",
+                        "content_type": "application/json"
+                        if path.suffix == ".json" else "text/plain",
+                        "size_bytes": path.stat().st_size,
+                    })
+        return metas
 
     def artifact_path(self, name: str) -> Optional[Path]:
+        if name.startswith("review/"):
+            path = (self.review_dir / name.split("/", 1)[1]).resolve()
+            if self.review_dir.resolve() in path.parents and path.is_file():
+                return path
+            return None
         if not self.result:
             return None
         path = (self.result.get("artifacts") or {}).get(name)

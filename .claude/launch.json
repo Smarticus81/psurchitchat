@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "psur-server",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "uvicorn", "server.app:app", "--port", "8017"],
+      "cwd": "psur-generator",
+      "port": 8017
+    }
+  ]
+}

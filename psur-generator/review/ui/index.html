@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Senior Reviewer — PSUR Review</title>
+<link rel="stylesheet" href="/review/static/app.css">
+</head>
+<body data-run-id="__RUN_ID__">
+
+<header id="topbar">
+  <div class="brand">
+    <span class="brand-name">Senior Reviewer</span>
+    <span id="device-name" class="device-name"></span>
+    <span id="run-id" class="run-id"></span>
+  </div>
+  <div id="voice-hud" class="voice-hud">
+    <button id="btn-voice" class="btn primary">Start review</button>
+    <button id="btn-pause" class="btn" disabled>Pause</button>
+    <button id="btn-end" class="btn danger" disabled>End review</button>
+    <div id="hud-state" class="hud-state" data-state="idle">
+      <span class="hud-dot"></span>
+      <span id="hud-label">voice idle</span>
+    </div>
+    <div id="hud-stop" class="hud-stop"></div>
+  </div>
+</header>
+
+<main id="layout">
+  <nav id="rail">
+    <h2>Agenda</h2>
+    <ol id="agenda-list"></ol>
+    <h2>Pages</h2>
+    <ol id="section-list"></ol>
+    <details id="debug-panel">
+      <summary>Viewport test panel</summary>
+      <div class="debug-row">
+        <input id="dbg-anchor" placeholder="anchor id (e.g. sec-F)">
+      </div>
+      <div class="debug-row">
+        <button class="btn sm" data-cmd="scrollToAnchor">scrollTo</button>
+        <button class="btn sm" data-cmd="highlight">highlight</button>
+        <button class="btn sm" data-cmd="clearHighlights">clear</button>
+      </div>
+      <div class="debug-row">
+        <button class="btn sm" data-cmd="prevPage">prev page</button>
+        <button class="btn sm" data-cmd="nextPage">next page</button>
+        <button class="btn sm" data-cmd="flashTable">flash table</button>
+      </div>
+    </details>
+  </nav>
+
+  <div id="viewport">
+    <div id="document" aria-live="polite"></div>
+  </div>
+
+  <aside id="drawer">
+    <div class="drawer-tabs">
+      <button class="tab active" data-tab="ledger">Edit ledger</button>
+      <button class="tab" data-tab="findings">Findings</button>
+      <button class="tab" data-tab="open">Open items</button>
+    </div>
+    <div id="tab-ledger" class="tab-pane active">
+      <ul id="ledger-list" class="ledger"></ul>
+    </div>
+    <div id="tab-findings" class="tab-pane">
+      <ul id="findings-list"></ul>
+    </div>
+    <div id="tab-open" class="tab-pane">
+      <ul id="open-list"></ul>
+      <h3>Follow-ups</h3>
+      <ul id="followup-list"></ul>
+    </div>
+  </aside>
+</main>
+
+<div id="summary-modal" class="modal hidden">
+  <div class="modal-card">
+    <h2>Review session closed</h2>
+    <pre id="summary-body"></pre>
+    <button class="btn primary" onclick="document.getElementById('summary-modal').classList.add('hidden')">Close</button>
+  </div>
+</div>
+
+<script src="/review/static/app.js"></script>
+<script src="/review/static/voice.js"></script>
+</body>
+</html>

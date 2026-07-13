@@ -43,15 +43,18 @@ from server.specs import (
     validate_table_rows,
     write_run_inputs,
 )
+from review.router import router as review_router
 
 app = FastAPI(
     title="PSUR Generator Service",
     description=(
         "Data → Draft: EU MDR Art. 86 / MDCG 2022-21 PSUR generation with "
-        "streamed progress and regulatory decision events."
+        "streamed progress and regulatory decision events. Includes the "
+        "Senior Reviewer voice-driven review layer under /review."
     ),
-    version="1.0.0",
+    version="1.1.0",
 )
+app.include_router(review_router)
 
 
 @app.get("/healthz")

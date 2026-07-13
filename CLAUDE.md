@@ -69,6 +69,17 @@ Input files (CSV/Excel/PDF/DOCX/JSON) in data/input/
 - `GET /runs/{id}` (status), `GET /runs/{id}/events` (SSE), `GET /runs/{id}/artifacts[/{name}]` (downloads)
 - `Dockerfile.psur` at the repo root builds the service image (binds `$PORT`, default 8000)
 
+### Senior Reviewer (review/) — live voice-driven PSUR review
+
+Additive review layer mounted at `/review/{run_id}/…`; it never modifies the generation pipeline's behavior.
+
+- `review/pack_builder.py` — compiles `review_pack.json` per run: section map with stable anchor ids (`sec-<L>.<field>.p<n>`, `tbl-<L>.<field>.r<n>`), claim index linking narrative numbers to `statistics.py` provenance (unmatched numbers marked `provenance: "extracted"`), findings register, open-item sentinels, RACT/UCL threshold register, MDCG regulatory hooks per section, and the attention-flagged review agenda. The pack + live edit state is the voice agent's entire world — its tools never read raw inputs or parametric memory.
+- `review/html_renderer.py` — renders the document view from the pack's own blocks, so HTML element ids are identical to pack anchors by construction (the contract that lets the agent point at what it says).
+- `review/edit_engine.py` — staged diffs → verbal confirm → apply to the structured PSUR JSON (original kept as `*.orig.json`), full offline re-validation with delta reporting, append-only `edit_ledger.jsonl`. Hard-rejects edits touching deterministic values (with provenance) and all table anchors.
+- `review/router.py` — pack/document endpoints, control WebSocket (viewport commands + DOM patches), `POST /review/{run_id}/voice-session` (mints OpenAI Realtime ephemeral client secrets; `OPENAI_REALTIME_MODEL`, default `gpt-realtime-2.1`), `POST /review/{run_id}/tool` (browser relays Realtime function calls here), `POST /review/{run_id}/finalize` (regenerate docx + `review_session_summary.md`).
+- `review/ui/` — vanilla-JS SPA: paginated document viewport, agenda/section rails, edit-ledger drawer, voice HUD, WebRTC voice loop (`voice.js`).
+- Offline development: `python scripts/make_sample_run.py` creates a stubbed run at `data/runs/ab12cd34ef56`; review tests use the session-scoped `review_run_workspace` fixture in `tests/conftest.py`.
+
 ### Key Design Decisions
 
 - **Deterministic-first statistics**: `statistics.py` pre-calculates all metrics and passes them as facts to LLM agents. Agents are instructed to use these numbers verbatim, never calculate their own. The validator detects fabricated statistics.
